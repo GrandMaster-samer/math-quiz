@@ -78,7 +78,7 @@ To add a topic, write a generator in `js/topics.js`, add it to `TOPICS` with its
 npm test
 ```
 
-Needs Node.js 20 or newer, with nothing to install. The tests build thousands of quizzes, solve every question again without using the generator's answer, and check every line of every solution. They also check that no quiz repeats a question and that the three languages are complete.
+Tested with Node.js 26, with nothing to install. The tests build thousands of quizzes, solve every question again without using the generator's answer, and check every line of every solution. They also check that no quiz repeats a question and that the three languages are complete.
 
 After changing any app file, the test prints a new `VERSION` to put in `sw.js`. Without it, installed phones would keep the old version.
 
