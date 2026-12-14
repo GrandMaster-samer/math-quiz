@@ -9,37 +9,78 @@
 <img src="https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square&labelColor=0B1F3A" alt="license: MIT">
 </p>
 
-A practice quiz that generates random math questions. Pick a topic, a level and the number of questions, answer them one by one, and see your score with a review of your mistakes. I built it from 15+ years of teaching math. It is a single `index.html` file with no libraries, and it works offline.
+A practice quiz that generates math questions for Grades 1 to 10. Pick a grade, a topic and a level, answer the questions one by one, and see a step-by-step solution after each one. It works in English, French and Arabic. I built it from 15+ years of teaching math. It uses plain HTML, CSS and JavaScript with no libraries and no build step, and it installs on a phone and works offline.
 
 **[▶ Try the live demo](https://grandmaster-samer.github.io/math-quiz/)**
 
 ## Screenshots
 
-| Choose a quiz | Answer questions |
-| :---: | :---: |
-| <img src="docs/screenshot-setup.png" width="400" alt="Quiz setup screen"> | <img src="docs/screenshot-question.png" width="400" alt="A quiz question"> |
+| Choose a quiz | Step-by-step solution | Arabic, multiple choice |
+| :---: | :---: | :---: |
+| <img src="docs/screenshot-setup.png" width="270" alt="Quiz setup screen"> | <img src="docs/screenshot-question.png" width="270" alt="A Pythagoras question with its figure and solution"> | <img src="docs/screenshot-arabic.png" width="270" alt="A fractions question in Arabic, right to left"> |
 
-<!-- Optional: add docs/screenshot-results.png showing the score and review screen -->
+## Topics
+
+| Topic | Grades |
+| --- | --- |
+| Addition, subtraction | 1–4 |
+| Multiplication, division | 3–5 |
+| Fractions (simplify, add, multiply, compare) | 4–7 |
+| Order of operations | 5–7 |
+| Percentages, integers and negatives | 6–7 |
+| Squares, cubes and roots; solve for x | 7–8 |
+| Pythagoras, with a figure | 8–9 |
+| Quadratic equations | 10 |
+
+Grades with two or more topics also have a mixed review.
 
 ## Features
 
-- 8 topics: addition, subtraction, multiplication, division, percentages, solving for x, squares/cubes/roots, and mixed review
-- 3 levels (easy, medium, hard) and 5, 10, 15 or 20 questions per quiz
-- The correct answer is shown after every question
-- Final score, time taken, and a list of the questions you missed
+- 3 levels and 5, 10, 15 or 20 questions per quiz, never the same question twice in one quiz
+- Typed answers, or multiple choice with wrong options that come from common mistakes
+- An optional hint before answering, and a step-by-step solution after
+- Fractions are compared as exact values, so `2/4` equals `1/2`. Mixed numbers such as `1 1/2` work too
+- "Simplest form" and "round to 1 decimal place" questions let the student correct the form of the answer without losing the mark
+- English, French and Arabic (right to left). The decimal comma works in French
 - Accepts Arabic-Indic digits (٠-٩) as well as 0-9
-- Works on phones and computers, and can be used with the keyboard only
+- Installs on a phone, works offline, and can be used with the keyboard only
 
 ## How to use
 
-1. Open `index.html` in any browser, or visit the live page (see below).
-2. Choose a topic, level and number of questions, then press **Start quiz**.
-3. Type your answer and press Enter to check it. Press Enter again for the next question.
+Open the [live page](https://grandmaster-samer.github.io/math-quiz/). To install it, choose **Add to Home screen** or **Install** in the browser menu.
 
+To run it on your computer, start a small web server in this folder (opening `index.html` directly does not work, because browsers block JavaScript modules on `file://`):
+
+```
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
 
 ## How it works
 
-Each topic has a generator function in `index.html` that builds a question and its answer using random numbers. Division and percentage questions are built from the answer backwards, so every answer is a whole number. To add a new topic, write a new function in the `GEN` object, add it to `TOPIC_NAMES`, and add an option to the topic menu.
+| File | What it does |
+| --- | --- |
+| `js/topics.js` | One generator per topic: question, answer, common mistakes, hint and solution steps |
+| `js/quiz.js` | Grades, levels, and building a quiz from a seed |
+| `js/number.js` | Exact fractions and reading typed answers |
+| `js/i18n.js` | All text in the three languages |
+| `js/render.js`, `js/app.js` | The screens |
+| `sw.js` | Offline support |
+
+Every question is built backwards from a clean answer. Random numbers come from a seed, so the same seed always gives the same quiz.
+
+To add a topic, write a generator in `js/topics.js`, add it to `TOPICS` with its grades, and add its texts to the three languages in `js/i18n.js`.
+
+## Tests
+
+```
+npm test
+```
+
+Needs Node.js 20 or newer, with nothing to install. The tests build thousands of quizzes, solve every question again without using the generator's answer, and check every line of every solution. They also check that no quiz repeats a question and that the three languages are complete.
+
+After changing any app file, the test prints a new `VERSION` to put in `sw.js`. Without it, installed phones would keep the old version.
 
 ## Live demo and GitHub Pages
 
@@ -55,7 +96,8 @@ To publish it yourself:
 
 ## What I learned
 
-- Generating questions backwards from the answer, so every division and percentage question has a whole-number answer.
+- Generating questions backwards from the answer, so every question has a clean answer.
+- Testing a random generator by solving its questions a second, independent way.
 - Accessible forms: keyboard-only use and clear focus states.
 - Accepting Arabic-Indic digits (٠-٩) for students who type in Arabic.
 
